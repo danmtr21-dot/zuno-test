@@ -1,5 +1,5 @@
 /* Offline support. Pages come from the network first, hashed assets from the cache first. */
-const CACHE = 'queensward-v4b';
+const CACHE = 'queensward-v5';
 // The first visit loads before this worker is in charge, so it fetches the page's own files itself.
 self.addEventListener('install', (e) => { e.waitUntil((async () => { const c = await caches.open(CACHE); const html = await (await fetch('./', { cache: 'no-cache' })).text(); const files = [...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map((m) => m[1]); await c.addAll(['./', ...new Set(files)]); await self.skipWaiting(); })()); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('queensward') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
